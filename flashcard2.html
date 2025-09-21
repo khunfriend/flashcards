@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flashcards คำศัพท์ Module 1–3</title>
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
+          colors: {
+            brand: {
+              50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',
+              500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81'
+            }
+          },
+          boxShadow: { soft: '0 10px 30px rgba(2,6,23,0.10)'},
+          borderRadius: { '2.5xl': '1.25rem' }
+        }
+      }
+    }
+  </script>
+  <style>
+    html,body { height: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .card-wrap { perspective: 1000px; }
+    .card-3d { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform .6s; will-change: transform; transform: rotateY(0deg); }
+    .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+    .card-flipped { transform: rotateY(180deg); }
+    .card-front { transform: rotateY(0deg); }
+    .card-back { transform: rotateY(180deg); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .no-select { -webkit-user-select: none; -moz-user-select: none; user-select: none; }
+    .modal-enter { opacity: 0; transform: translateY(8px) scale(0.98); }
+    .modal-enter-active { transition: all .18s ease; opacity: 1; transform: translateY(0) scale(1); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-brand-50 via-indigo-100 to-sky-100 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 text-slate-900 dark:text-slate-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/70 dark:bg-slate-900/70 backdrop-blur border-b border-slate-200/60 dark:border-slate-700/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-600 grid place-items-center text-white shadow-soft">🔤</div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-brand-700 dark:text-brand-300">Flashcards: Module 1–3</h1>
+      </div>
+      <div class="ml-auto flex flex-wrap items-center gap-2">
+        <button id="modeFlashcards" class="px-3 py-1.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">โหมดบัตรคำ</button>
+        <button id="modeQuiz" class="px-3 py-1.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">โหมดแบบทดสอบ</button>
+        <div class="w-px h-6 bg-slate-200 dark:bg-slate-700 mx-1"></div>
+        <button id="darkToggle" class="px-3 py-1.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">🌗 โหมดกลางคืน</button>
+        <button id="resetProgress" class="px-3 py-1.5 rounded-xl text-sm border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-300 bg-rose-50/80 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/30">รีเซ็ตความคืบหน้า</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Controls -->
+    <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <!-- Search -->
+      <div class="p-4 bg-white/80 dark:bg-slate-800/80 rounded-2.5xl shadow-soft border border-slate-100 dark:border-slate-700">
+        <label for="search" class="block text-sm font-semibold mb-2">ค้นหา</label>
+        <div class="flex items-center gap-2">
+          <div class="flex-1">
+            <input id="search" type="search" placeholder="พิมพ์อังกฤษ/ไทย หรือ part of speech เช่น noun, verb" class="w-full rounded-xl border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900/60 focus:ring-brand-400 focus:border-brand-400 px-3 py-2"/>
+          </div>
+          <button id="clearSearch" class="px-3 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">ล้าง</button>
+        </div>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">ค้นหาทั้งคำศัพท์อังกฤษ, คำแปลไทย และประเภทคำ</p>
+      </div>
+
+      <!-- Module filter -->
+      <div class="p-4 bg-white/80 dark:bg-slate-800/80 rounded-2.5xl shadow-soft border border-slate-100 dark:border-slate-700">
+        <p class="text-sm font-semibold mb-2">เลือก Module</p>
+        <div class="flex flex-wrap gap-2">
+          <label class="inline-flex items-center gap-2 text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-900/40">
+            <input type="checkbox" class="module-filter accent-brand-600" value="1" checked>
+            <span>Module 1</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-900/40">
+            <input type="checkbox" class="module-filter accent-brand-600" value="2" checked>
+            <span>Module 2</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-900/40">
+            <input type="checkbox" class="module-filter accent-brand-600" value="3" checked>
+            <span>Module 3</span>
+          </label>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2 text-sm">
+          <button id="selectAll" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">เลือกทั้งหมด</button>
+          <button id="clearAll" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700">ไม่เลือกเลย</button>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="p-4 bg-white/80 dark:bg-slate-800/80 rounded-2.5xl shadow-soft border border-slate-100 dark:border-slate-700">
+        <p class="text-sm font-semibold mb-2">ตัวเลือก</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-2 text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-900/40">
+            <input id="toggleShuffle" type="checkbox" class="accent-brand-600">
+            <span>สุ่มลำดับ</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm border border-slate-200 dark:border-slate-600 rounded-xl px-3 py-1.5 bg-white dark:bg-slate-900/40">
+            <input id="showOnlyUnknown" type="checkbox" class="accent-brand-600">
+            <span>แสดงเฉพาะที่ยังไม่รู้</span>
+          </label>
+          <button id="exportCSV" class="ml-auto px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm">ส่งออก CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress -->
+    <section class="mb-4">
+      <div class="p-4 bg-white/80 dark:bg-slate-800/80 rounded-2.5xl shadow-soft border border-slate-100 dark:border-slate-700">
+        <div class="flex items-center gap-3">
+          <p class="text-sm font-semibold min-w-[5.5rem]">ความคืบหน้า</p>
+          <div class="flex-1">
+            <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+              <div id="progressBar" class="h-3 bg-gradient-to-r from-brand-500 to-indigo-600 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+          <p id="progressText" class="text-sm text-slate-600 dark:text-slate-300">0/0 รู้แล้ว</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Views -->
+    <section id="flashcardsView" class="view active">
+      <div id="cardsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="emptyState" class="hidden mt-16 text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-soft">🔎</div>
+        <h3 class="mt-4 text-lg font-bold">ไม่พบรายการ</h3>
+        <p class="text-slate-600 dark:text-slate-400">ลองปรับคำค้นหรือเลือกโมดูลเพิ่มเติม</p>
+      </div>
+    </section>
+
+    <section id="quizView" class="view">
+      <div class="p-4 bg-white/80 dark:bg-slate-800/80 rounded-2.5xl shadow-soft border border-slate-100 dark:border-slate-700">
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="font-semibold">แบบทดสอบแบบเลือกตอบ</p>
+          <div class="ml-auto flex items-center gap-2">
+            <button id="startQuiz" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-brand-500 to-indigo-600 text-white shadow-soft hover:from-brand-600 hover:to-indigo-700">เริ่มทำแบบทดสอบ</button>
+            <button id="nextQuestion" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700" disabled>ข้อถัดไป</button>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div id="quizCard" class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/40">
+            <p id="quizQuestion" class="text-lg font-semibold">กด "เริ่มทำแบบทดสอบ" เพื่อเริ่ม</p>
+            <div id="quizChoices" class="mt-4 grid sm:grid-cols-2 gap-3"></div>
+            <div class="mt-4 flex items-center justify-between">
+              <p id="quizFeedback" class="text-sm"></p>
+              <p id="quizProgress" class="text-sm text-slate-600 dark:text-slate-400"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Action Button: Popup Flashcard -->
+  <button id="fabPopup" class="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-2xl shadow-soft border border-brand-200 bg-white text-brand-700 hover:bg-brand-50 active:scale-[0.98] dark:bg-slate-800 dark:text-brand-300 dark:border-slate-700">🪄 บัตรคำเด้ง</button>
+
+  <!-- Popup Flashcard Modal -->
+  <div id="popupOverlay" class="hidden fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+    <div id="popupCardWrap" class="modal-enter-active w-full max-w-md rounded-2.5xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/80 shadow-soft overflow-hidden">
+      <div class="px-4 py-3 flex items-center justify-between border-b border-slate-200 dark:border-slate-700">
+        <p class="font-semibold">Flashcard เด้งขึ้นมา</p>
+        <div class="flex items-center gap-2 text-sm">
+          <label class="inline-flex items-center gap-1">
+            <input id="popupAuto" type="checkbox" class="accent-brand-600">
+            <span>เล่นอัตโนมัติ</span>
+          </label>
+          <select id="popupSec" class="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-sm">
+            <option value="5">5 วิ</option>
+            <option value="8">8 วิ</option>
+            <option value="10" selected>10 วิ</option>
+            <option value="15">15 วิ</option>
+          </select>
+          <button id="popupClose" class="px-2 py-1 rounded-md border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800">✕</button>
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="card-wrap relative h-52 rounded-2xl overflow-hidden cursor-pointer no-select">
+          <div id="popupCard" class="absolute inset-0 card-3d" aria-live="polite"></div>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <button id="popupKnown" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-700 bg-emerald-50/80 dark:border-emerald-700 dark:text-emerald-300 dark:bg-emerald-900/20">รู้แล้ว ✓ (K)</button>
+          <button id="popupUnknown" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">ยังไม่รู้ (U)</button>
+          <button id="popupFlip" class="col-span-1 px-3 py-2 rounded-xl bg-gradient-to-r from-brand-500 to-indigo-600 text-white shadow-soft">พลิก (Space)</button>
+          <button id="popupNext" class="col-span-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">สุ่มใหม่ (→)</button>
+        </div>
+        <p id="popupHint" class="mt-3 text-xs text-slate-600 dark:text-slate-400">ทิป: Space = พลิก, → = สุ่มใหม่, K = รู้แล้ว, U = ยังไม่รู้, Esc = ปิด</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 pt-2">
+    <div class="mt-6 text-center text-xs text-slate-600 dark:text-slate-400">
+      ทำด้วยความตั้งใจในการเรียนรู้ 💪 — บัตรคำและแบบทดสอบใช้งานได้ทั้งหมด ออฟไลน์ได้
+    </div>
+  </footer>
+
+  <script>
+    // -----------------------
+    // Sample data (Module 1–3)
+    // -----------------------
+    const WORDS = [
+      // Module 1
+      { id: 'm1-1', module: 1, word: 'potential', pos: 'noun', thai: 'สิ่งที่สามารถพัฒนาได้ / ศักยภาพ', example: 'She has great potential.' },
+      { id: 'm1-2', module: 1, word: 'attributed', pos: 'verb (passive)', thai: 'ถือว่าเกิดจาก…, อ้างว่าเป็นผลจาก…', example: 'The success is attributed to teamwork.' },
+      { id: 'm1-3', module: 1, word: 'committed', pos: 'verb (past tense)', thai: 'ตั้งใจทำ, ลงมือทำจริง', example: 'They committed to the plan.' },
+      { id: 'm1-4', module: 1, word: 'expertise', pos: 'noun', thai: 'ความชำนาญ', example: 'We need his expertise.' },
+      { id: 'm1-5', module: 1, word: 'ultimately', pos: 'adverb', thai: 'ในที่สุด, สุดท้าย', example: 'Ultimately, we chose option A.' },
+      { id: 'm1-6', module: 1, word: 'coveted', pos: 'adjective', thai: 'ที่ใคร ๆ ก็ปรารถนา', example: 'It is a coveted award.' },
+      { id: 'm1-7', module: 1, word: 'yielded', pos: 'verb (past tense)', thai: 'สร้างผลตอบแทน, ให้ผลลัพธ์', example: 'The project yielded good results.' },
+      { id: 'm1-8', module: 1, word: 'risk', pos: 'noun', thai: 'ความเสี่ยง', example: 'We must manage the risk.' },
+      { id: 'm1-9', module: 1, word: 'challenging', pos: 'adjective', thai: 'ยาก, ท้าทาย', example: 'This task is challenging.' },
+      { id: 'm1-10', module: 1, word: 'transaction', pos: 'noun', thai: 'การทำธุรกรรม, การซื้อขาย', example: 'The transaction was recorded.' },
+
+      // Module 2
+      { id: 'm2-1', module: 2, word: 'health-conscious', pos: 'adjective', thai: 'ใส่ใจสุขภาพ', example: 'She is health-conscious.' },
+      { id: 'm2-2', module: 2, word: 'savvy', pos: 'noun/adjective', thai: 'ความรู้เชิงปฏิบัติ, เก่งเรื่องนั้น ๆ', example: 'He is very tech-savvy.' },
+      { id: 'm2-3', module: 2, word: 'utilize', pos: 'verb', thai: 'ใช้อย่างมีประสิทธิภาพ', example: 'We utilize data to improve.' },
+      { id: 'm2-4', module: 2, word: 'impact', pos: 'noun', thai: 'ผลกระทบ', example: 'The change has a big impact.' },
+      { id: 'm2-5', module: 2, word: 'frugal', pos: 'adjective', thai: 'ประหยัด, ใช้อย่างรอบคอบ', example: 'They live a frugal life.' },
+      { id: 'm2-6', module: 2, word: 'bargain', pos: 'noun', thai: 'ของถูก, ของที่ซื้อได้ในราคาดี', example: 'That was a great bargain.' },
+      { id: 'm2-7', module: 2, word: 'loyalty', pos: 'noun', thai: 'ความภักดี, ซื่อสัตย์', example: 'Customer loyalty is important.' },
+      { id: 'm2-8', module: 2, word: 'testimonials', pos: 'noun (plural)', thai: 'คำรับรอง, คำชื่นชมจากบุคคล', example: 'We posted customer testimonials.' },
+      { id: 'm2-9', module: 2, word: 'brick-and-mortar', pos: 'adjective', thai: 'มีตัวตนจริง (เช่น ร้านค้าที่เป็นอาคารจริง)', example: 'A brick-and-mortar store still matters.' },
+      { id: 'm2-10', module: 2, word: 'paychecks', pos: 'noun (plural)', thai: 'เงินเดือน, ค่าจ้าง', example: 'Workers wait for their paychecks.' },
+
+      // Module 3
+      { id: 'm3-1', module: 3, word: 'competitive', pos: 'adjective', thai: 'สามารถแข่งขันได้', example: 'We must stay competitive.' },
+      { id: 'm3-2', module: 3, word: 'execute', pos: 'verb', thai: 'ปฏิบัติ, ทำตามแผน', example: 'Let’s execute the strategy.' },
+      { id: 'm3-3', module: 3, word: 'implement', pos: 'verb', thai: 'นำมาใช้จริง, ลงมือทำ', example: 'We implement the new policy.' },
+      { id: 'm3-4', module: 3, word: 'level the playing field', pos: 'verb phrase', thai: 'ทำให้ยุติธรรม, เท่าเทียมกัน', example: 'The rules level the playing field.' },
+      { id: 'm3-5', module: 3, word: 'optimize', pos: 'verb', thai: 'ทำให้ดีที่สุด, เพิ่มประสิทธิภาพ', example: 'We optimize performance.' },
+      { id: 'm3-6', module: 3, word: 'productivity', pos: 'noun', thai: 'ผลผลิต, ประสิทธิภาพในการทำงาน', example: 'Productivity increased this quarter.' },
+      { id: 'm3-7', module: 3, word: 'radically', pos: 'adverb', thai: 'อย่างสิ้นเชิง, อย่างมาก', example: 'The market changed radically.' },
+      { id: 'm3-8', module: 3, word: 'strategy', pos: 'noun', thai: 'กลยุทธ์, แผนการ', example: 'We refined our strategy.' },
+      { id: 'm3-9', module: 3, word: 'take advantage of sth', pos: 'verb phrase', thai: 'ใช้ประโยชน์จากบางสิ่ง', example: 'They take advantage of the opportunity.' },
+      { id: 'm3-10', module: 3, word: 'transformation', pos: 'noun', thai: 'การเปลี่ยนแปลงครั้งใหญ่', example: 'The company is in transformation.' },
+    ];
+
+    // -----------------------
+    // State & Persistence
+    // -----------------------
+    const storageKeys = {
+      known: 'flash_known_v2',
+      settings: 'flash_settings_v2',
+      theme: 'flash_theme_v2'
+    };
+
+    const state = {
+      search: '',
+      modules: new Set([1,2,3]),
+      shuffle: false,
+      onlyUnknown: false,
+      known: new Set(JSON.parse(localStorage.getItem(storageKeys.known) || '[]')),
+      view: 'flashcards', // 'flashcards' | 'quiz'
+      quiz: {
+        questions: [],
+        currentIndex: -1,
+        answered: false,
+        score: 0
+      }
+    };
+
+    // Restore settings
+    const savedSettings = JSON.parse(localStorage.getItem(storageKeys.settings) || '{}');
+    if (savedSettings.modules) state.modules = new Set(savedSettings.modules);
+    if (typeof savedSettings.shuffle === 'boolean') state.shuffle = savedSettings.shuffle;
+    if (typeof savedSettings.onlyUnknown === 'boolean') state.onlyUnknown = savedSettings.onlyUnknown;
+
+    // Theme
+    const savedTheme = localStorage.getItem(storageKeys.theme) || 'light';
+    if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+
+    // -----------------------
+    // DOM helpers
+    // -----------------------
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // Elements
+    const searchInput = $('#search');
+    const clearSearchBtn = $('#clearSearch');
+    const moduleCheckboxes = $$('.module-filter');
+    const selectAllBtn = $('#selectAll');
+    const clearAllBtn = $('#clearAll');
+    const toggleShuffle = $('#toggleShuffle');
+    const showOnlyUnknown = $('#showOnlyUnknown');
+
+    const progressBar = $('#progressBar');
+    const progressText = $('#progressText');
+
+    const cardsGrid = $('#cardsGrid');
+    const emptyState = $('#emptyState');
+
+    const darkToggle = $('#darkToggle');
+    const resetProgress = $('#resetProgress');
+
+    const exportCSV = $('#exportCSV');
+
+    const modeFlashcardsBtn = $('#modeFlashcards');
+    const modeQuizBtn = $('#modeQuiz');
+    const flashcardsView = $('#flashcardsView');
+    const quizView = $('#quizView');
+
+    const startQuizBtn = $('#startQuiz');
+    const nextQuestionBtn = $('#nextQuestion');
+    const quizQuestionEl = $('#quizQuestion');
+    const quizChoicesEl = $('#quizChoices');
+    const quizFeedbackEl = $('#quizFeedback');
+    const quizProgressEl = $('#quizProgress');
+
+    // -----------------------
+    // Utils
+    // -----------------------
+    function saveKnown() {
+      localStorage.setItem(storageKeys.known, JSON.stringify(Array.from(state.known)));
+    }
+    function saveSettings() {
+      localStorage.setItem(storageKeys.settings, JSON.stringify({
+        modules: Array.from(state.modules),
+        shuffle: state.shuffle,
+        onlyUnknown: state.onlyUnknown
+      }));
+    }
+    function setTheme(mode) {
+      if (mode === 'dark') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+      localStorage.setItem(storageKeys.theme, mode);
+    }
+    function normalize(str) { return (str || '').toString().trim().toLowerCase(); }
+
+    function filterWords() {
+      const q = normalize(state.search);
+      const list = WORDS.filter(w =>
+        state.modules.has(w.module) &&
+        (!state.onlyUnknown || !state.known.has(w.id)) &&
+        (
+          normalize(w.word).includes(q) ||
+          normalize(w.thai).includes(q) ||
+          normalize(w.pos).includes(q)
+        )
+      );
+      if (state.shuffle) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      return list;
+    }
+
+    function updateProgress() {
+      const total = WORDS.filter(w => state.modules.has(w.module)).length;
+      const knownCount = WORDS.filter(w => state.modules.has(w.module) && state.known.has(w.id)).length;
+      const percent = total ? Math.round((knownCount / total) * 100) : 0;
+      progressBar.style.width = percent + '%';
+      progressText.textContent = `${knownCount}/${total} รู้แล้ว`;
+    }
+
+    // -----------------------
+    // Render Flashcards
+    // -----------------------
+    function renderCards() {
+      const list = filterWords();
+      cardsGrid.innerHTML = '';
+      if (list.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const frag = document.createDocumentFragment();
+
+      list.forEach(item => {
+        const known = state.known.has(item.id);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'group relative bg-white/80 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 rounded-2.5xl shadow-soft overflow-hidden p-4';
+        wrap.setAttribute('data-id', item.id);
+
+        // Header row
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between mb-3';
+        top.innerHTML = `
+          <span class="inline-flex items-center gap-2 text-xs font-semibold px-2 py-1 rounded-lg bg-brand-50 dark:bg-slate-900/50 text-brand-700 dark:text-brand-300 border border-brand-100/70 dark:border-slate-700">Module ${item.module}</span>
+          <div class="flex items-center gap-2">
+            <button class="btn-unknown px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-800">ยังไม่รู้</button>
+            <button class="btn-known px-2.5 py-1.5 text-xs rounded-lg border ${known ? 'border-emerald-300 text-emerald-700 bg-emerald-50/80 dark:border-emerald-700 dark:text-emerald-300 dark:bg-emerald-900/20' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-800'}">${known ? 'รู้แล้ว ✓' : 'ทำเครื่องหมายว่ารู้'}</button>
+          </div>
+        `;
+        wrap.appendChild(top);
+
+        // Flip card
+        const cardWrap = document.createElement('div');
+        cardWrap.className = 'card-wrap relative h-48 rounded-2xl overflow-hidden cursor-pointer no-select';
+        const card = document.createElement('div');
+        card.className = 'absolute inset-0 card-3d';
+        card.setAttribute('aria-live','polite');
+        card.innerHTML = `
+          <div class="absolute inset-0 card-face card-front grid place-items-center bg-gradient-to-br from-brand-100 to-indigo-100 dark:from-slate-800 dark:to-slate-800">
+            <div class="text-center px-6">
+              <div class="text-sm uppercase tracking-wide text-slate-600 dark:text-slate-400">${item.pos}</div>
+              <div class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">${item.word}</div>
+              <div class="mt-2 text-xs text-slate-600/80 dark:text-slate-400">แตะเพื่อดูคำแปล ➜</div>
+            </div>
+          </div>
+          <div class="absolute inset-0 card-face card-back grid place-items-center bg-white/90 dark:bg-slate-900/70 border-t border-slate-100/50 dark:border-slate-700/50 rounded-2xl">
+            <div class="text-center px-6">
+              <div class="text-2xl font-bold">${item.thai}</div>
+              <div class="mt-2 text-sm text-slate-600 dark:text-slate-400">${item.example}</div>
+              <div class="mt-3 text-xs text-slate-500 dark:text-slate-400">แตะเพื่อกลับด้าน</div>
+            </div>
+          </div>
+        `;
+        cardWrap.appendChild(card);
+        wrap.appendChild(cardWrap);
+
+        // Footer actions
+        const bottom = document.createElement('div');
+        bottom.className = 'flex items-center justify-between mt-3';
+        bottom.innerHTML = `
+          <button class="btn-flip px-3 py-2 rounded-xl bg-gradient-to-r from-brand-500 to-indigo-600 text-white shadow-soft hover:from-brand-600 hover:to-indigo-700">พลิกการ์ด</button>
+          <div class="text-xs text-slate-600 dark:text-slate-400">${known ? 'ทำเครื่องหมายแล้วว่า "รู้"' : 'ยังไม่ทำเครื่องหมาย'}</div>
+        `;
+        wrap.appendChild(bottom);
+
+        // Events
+        const flip = () => card.classList.toggle('card-flipped');
+        cardWrap.addEventListener('click', flip);
+        bottom.querySelector('.btn-flip').addEventListener('click', flip);
+        top.querySelector('.btn-known').addEventListener('click', (e) => {
+          const id = item.id;
+          if (state.known.has(id)) state.known.delete(id); else state.known.add(id);
+          saveKnown();
+          updateProgress();
+          const btn = e.currentTarget;
+          const isKnown = state.known.has(id);
+          btn.textContent = isKnown ? 'รู้แล้ว ✓' : 'ทำเครื่องหมายว่ารู้';
+          btn.className = 'btn-known px-2.5 py-1.5 text-xs rounded-lg border ' + (isKnown
+            ? 'border-emerald-300 text-emerald-700 bg-emerald-50/80 dark:border-emerald-700 dark:text-emerald-300 dark:bg-emerald-900/20'
+            : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-800'
+          );
+          bottom.querySelector('div').textContent = isKnown ? 'ทำเครื่องหมายแล้วว่า "รู้"' : 'ยังไม่ทำเครื่องหมาย';
+          if (state.onlyUnknown && isKnown) {
+            wrap.remove();
+            if (!cardsGrid.childElementCount) emptyState.classList.remove('hidden');
+          }
+        });
+        top.querySelector('.btn-unknown').addEventListener('click', () => {
+          if (state.known.delete(item.id)) {
+            saveKnown();
+            updateProgress();
+            renderCards();
+          }
+        });
+
+        frag.appendChild(wrap);
+      });
+
+      cardsGrid.appendChild(frag);
+    }
+
+    // -----------------------
+    // Quiz Mode
+    // -----------------------
+    function buildQuizPool() {
+      const pool = filterWords();
+      if (pool.length === 0) return WORDS.filter(w => state.modules.has(w.module));
+      return pool;
+    }
+
+    function startQuiz() {
+      const pool = buildQuizPool();
+      if (pool.length < 2) {
+        quizQuestionEl.textContent = 'จำนวนคำศัพท์ไม่พอสำหรับทำแบบทดสอบ';
+        quizChoicesEl.innerHTML = '';
+        quizFeedbackEl.textContent = '';
+        nextQuestionBtn.disabled = true;
+        return;
+      }
+      const questions = pool.slice();
+      for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+      }
+      state.quiz.questions = questions;
+      state.quiz.currentIndex = -1;
+      state.quiz.score = 0;
+      state.quiz.answered = false;
+      quizFeedbackEl.textContent = '';
+      nextQuestionBtn.disabled = false;
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      state.quiz.currentIndex++;
+      state.quiz.answered = false;
+      quizFeedbackEl.textContent = '';
+      if (state.quiz.currentIndex >= state.quiz.questions.length) {
+        showQuizSummary();
+        return;
+      }
+      const q = state.quiz.questions[state.quiz.currentIndex];
+      renderQuizQuestion(q);
+      updateQuizProgress();
+    }
+
+    function updateQuizProgress() {
+      const total = state.quiz.questions.length;
+      const idx = Math.min(state.quiz.currentIndex + 1, total);
+      quizProgressEl.textContent = `ข้อที่ ${idx}/${total} | คะแนน: ${state.quiz.score}`;
+    }
+
+    function showQuizSummary() {
+      const total = state.quiz.questions.length;
+      quizQuestionEl.textContent = `จบแบบทดสอบ! ได้คะแนน ${state.quiz.score} จาก ${total}`;
+      quizChoicesEl.innerHTML = '';
+      quizFeedbackEl.textContent = 'กด "เริ่มทำแบบทดสอบ" เพื่อเริ่มใหม่';
+      nextQuestionBtn.disabled = true;
+    }
+
+    function renderQuizQuestion(q) {
+      const direction = Math.random() < 0.5 ? 'en2th' : 'th2en';
+      if (direction === 'en2th') {
+        quizQuestionEl.textContent = `แปลคำต่อไปนี้เป็นภาษาไทย: "${q.word}" (${q.pos})`;
+      } else {
+        quizQuestionEl.textContent = `คำแปลภาษาอังกฤษของ "${q.thai}" คืออะไร?`;
+      }
+
+      const others = WORDS.filter(w => w.id !== q.id && state.modules.has(w.module));
+      const choices = [q];
+      for (let i = others.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [others[i], others[j]] = [others[j], others[i]];
+      }
+      choices.push(...others.slice(0, Math.min(3, others.length)));
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+
+      quizChoicesEl.innerHTML = '';
+      choices.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.className = 'choice px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-left';
+        btn.style.transition = 'transform .05s ease';
+        btn.addEventListener('mousedown', () => btn.style.transform = 'scale(0.99)');
+        btn.addEventListener('mouseup', () => btn.style.transform = 'scale(1)');
+        btn.addEventListener('mouseleave', () => btn.style.transform = 'scale(1)');
+        btn.dataset.correct = ch.id === q.id ? '1' : '0';
+        btn.textContent = direction === 'en2th' ? ch.thai : ch.word;
+        btn.addEventListener('click', () => {
+          if (state.quiz.answered) return;
+          state.quiz.answered = true;
+          $$('#quizChoices .choice').forEach(c => c.disabled = true);
+          if (btn.dataset.correct === '1') {
+            btn.className = 'choice px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50/80 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300';
+            quizFeedbackEl.textContent = 'ถูกต้อง! เยี่ยมมาก 🎉';
+            state.quiz.score++;
+            state.known.add(q.id);
+            saveKnown();
+            updateProgress();
+          } else {
+            btn.className = 'choice px-3 py-2 rounded-xl border border-rose-300 dark:border-rose-700 bg-rose-50/80 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300';
+            quizFeedbackEl.textContent = `ยังไม่ถูก — คำตอบคือ "${direction === 'en2th' ? q.thai : q.word}"`;
+          }
+          updateQuizProgress();
+        });
+        quizChoicesEl.appendChild(btn);
+      });
+    }
+
+    // -----------------------
+    // Event bindings
+    // -----------------------
+    let searchTimer;
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.search = e.target.value; renderCards(); }, 120);
+    });
+    clearSearchBtn.addEventListener('click', () => { state.search = ''; searchInput.value = ''; renderCards(); });
+
+    moduleCheckboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const val = Number(cb.value);
+        if (cb.checked) state.modules.add(val); else state.modules.delete(val);
+        saveSettings(); updateProgress(); renderCards();
+      });
+      cb.checked = state.modules.has(Number(cb.value));
+    });
+
+    selectAllBtn.addEventListener('click', () => {
+      state.modules = new Set([1,2,3]);
+      moduleCheckboxes.forEach(cb => cb.checked = true);
+      saveSettings(); updateProgress(); renderCards();
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      state.modules = new Set();
+      moduleCheckboxes.forEach(cb => cb.checked = false);
+      saveSettings(); updateProgress(); renderCards();
+    });
+
+    toggleShuffle.checked = state.shuffle;
+    toggleShuffle.addEventListener('change', () => { state.shuffle = toggleShuffle.checked; saveSettings(); renderCards(); });
+
+    showOnlyUnknown.checked = state.onlyUnknown;
+    showOnlyUnknown.addEventListener('change', () => { state.onlyUnknown = showOnlyUnknown.checked; saveSettings(); renderCards(); });
+
+    darkToggle.addEventListener('click', () => { const isDark = document.documentElement.classList.contains('dark'); setTheme(isDark ? 'light' : 'dark'); });
+
+    resetProgress.addEventListener('click', () => {
+      if (!confirm('ต้องการรีเซ็ตความคืบหน้าทั้งหมดหรือไม่?')) return;
+      state.known.clear(); saveKnown(); updateProgress(); renderCards(); alert('รีเซ็ตเรียบร้อย!');
+    });
+
+    exportCSV.addEventListener('click', () => {
+      const rows = [['module','word','pos','thai','example','known']];
+      filterWords().forEach(w => rows.push([w.module, w.word, w.pos, w.thai, w.example, state.known.has(w.id) ? 'yes' : 'no']));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'flashcards_export.csv'; a.style.display='none'; document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 0);
+    });
+
+    function setView(view) {
+      state.view = view;
+      if (view === 'flashcards') {
+        flashcardsView.classList.add('active');
+        quizView.classList.remove('active');
+        modeFlashcardsBtn.classList.add('bg-gradient-to-r','from-brand-500','to-indigo-600','text-white');
+        modeQuizBtn.classList.remove('bg-gradient-to-r','from-brand-500','to-indigo-600','text-white');
+      } else {
+        quizView.classList.add('active');
+        flashcardsView.classList.remove('active');
+        modeQuizBtn.classList.add('bg-gradient-to-r','from-brand-500','to-indigo-600','text-white');
+        modeFlashcardsBtn.classList.remove('bg-gradient-to-r','from-brand-500','to-indigo-600','text-white');
+      }
+    }
+    modeFlashcardsBtn.addEventListener('click', () => setView('flashcards'));
+    modeQuizBtn.addEventListener('click', () => setView('quiz'));
+
+    startQuizBtn.addEventListener('click', () => startQuiz());
+    nextQuestionBtn.addEventListener('click', () => nextQuestion());
+
+    // -----------------------
+    // Popup Flashcard Logic (Fixed)
+    // -----------------------
+    const fabPopup = document.getElementById('fabPopup');
+    const popupOverlay = document.getElementById('popupOverlay');
+    const popupCard = document.getElementById('popupCard');
+    const popupClose = document.getElementById('popupClose');
+    const popupKnown = document.getElementById('popupKnown');
+    const popupUnknown = document.getElementById('popupUnknown');
+    const popupFlipBtn = document.getElementById('popupFlip');
+    const popupNext = document.getElementById('popupNext');
+    const popupAuto = document.getElementById('popupAuto');
+    const popupSec = document.getElementById('popupSec');
+
+    const popupState = { current: null, timer: null };
+
+    function pickRandomWord() {
+      const pool = filterWords();
+      const base = pool.length ? pool : WORDS.filter(w => state.modules.has(w.module));
+      if (!base.length) return null;
+      return base[Math.floor(Math.random()*base.length)];
+    }
+
+    function renderPopupCardContent(item) {
+      popupCard.classList.remove('card-flipped');
+      popupCard.innerHTML = `
+        <div class="absolute inset-0 card-face card-front grid place-items-center bg-gradient-to-br from-brand-100 to-indigo-100 dark:from-slate-800 dark:to-slate-800">
+          <div class="text-center px-6">
+            <div class="text-sm uppercase tracking-wide text-slate-600 dark:text-slate-400">${item.pos}</div>
+            <div class="mt-1 text-3xl font-extrabold">${item.word}</div>
+            <div class="mt-2 text-xs text-slate-600/80 dark:text-slate-400">แตะหรือกด Space เพื่อดูคำแปล</div>
+          </div>
+        </div>
+        <div class="absolute inset-0 card-face card-back grid place-items-center bg-white/90 dark:bg-slate-900/70 border-t border-slate-100/50 dark:border-slate-700/50 rounded-2xl">
+          <div class="text-center px-6">
+            <div class="text-2xl font-bold">${item.thai}</div>
+            <div class="mt-2 text-sm text-slate-600 dark:text-slate-400">${item.example}</div>
+            <div class="mt-3 text-xs text-slate-500 dark:text-slate-400">แตะเพื่อกลับด้าน</div>
+          </div>
+        </div>`;
+    }
+
+    function popupFlip(){ popupCard.classList.toggle('card-flipped'); }
+
+    function popupNextWord(){
+      const w = pickRandomWord();
+      if (!w) { alert('ไม่มีคำศัพท์ให้แสดง'); return; }
+      popupState.current = w;
+      renderPopupCardContent(w);
+    }
+
+    function openPopup(){
+      if (!popupOverlay.classList.contains('hidden')) return;
+      popupNextWord();
+      popupOverlay.classList.remove('hidden');
+      document.addEventListener('keydown', popupKeyHandler);
+      if (popupAuto.checked) startAuto();
+    }
+
+    function closePopup(){
+      stopAuto();
+      popupOverlay.classList.add('hidden');
+      document.removeEventListener('keydown', popupKeyHandler);
+    }
+
+    function startAuto(){
+      stopAuto();
+      const sec = parseInt(popupSec.value || '10', 10);
+      popupState.timer = setInterval(() => {
+        if (!popupCard.classList.contains('card-flipped')) popupFlip();
+        else popupNextWord();
+      }, sec*1000);
+    }
+    function stopAuto(){ if (popupState.timer) { clearInterval(popupState.timer); popupState.timer = null; } }
+
+    function popupKeyHandler(e){
+      if (popupOverlay.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closePopup();
+      else if (e.key === ' '){ e.preventDefault(); popupFlip(); }
+      else if (e.key === 'ArrowRight'){ popupNextWord(); }
+      else if (e.key.toLowerCase() === 'k'){ if (popupState.current){ state.known.add(popupState.current.id); saveKnown(); updateProgress(); } }
+      else if (e.key.toLowerCase() === 'u'){ if (popupState.current){ state.known.delete(popupState.current.id); saveKnown(); updateProgress(); } }
+    }
+
+    // Bind popup events — FIXED missing lines
+    fabPopup.addEventListener('click', openPopup);
+    popupClose.addEventListener('click', closePopup);
+    popupOverlay.addEventListener('click', (e) => { if (e.target === popupOverlay) closePopup(); });
+    popupCard.addEventListener('click', popupFlip);
+    popupFlipBtn.addEventListener('click', popupFlip);
+    popupNext.addEventListener('click', popupNextWord);
+    popupKnown.addEventListener('click', () => { if (popupState.current){ state.known.add(popupState.current.id); saveKnown(); updateProgress(); }});
+    popupUnknown.addEventListener('click', () => { if (popupState.current){ state.known.delete(popupState.current.id); saveKnown(); updateProgress(); }});
+    popupAuto.addEventListener('change', () => { if (popupAuto.checked) startAuto(); else stopAuto(); });
+    popupSec.addEventListener('change', () => { if (popupAuto.checked) startAuto(); });
+
+    // -----------------------
+    // Initial render
+    // -----------------------
+    toggleShuffle.checked = state.shuffle;
+    showOnlyUnknown.checked = state.onlyUnknown;
+    setView(state.view);
+    updateProgress();
+    renderCards();
+  </script>
+</body>
+</html>
